@@ -8,7 +8,7 @@ A one-page dashboard for Stara Zagora, Bulgaria: city events, public cameras, we
 
 | Panel | Source | Refresh |
 |---|---|---|
-| Street map | CARTO dark (fallback Esri), © OpenStreetMap | on demand |
+| Street map | OpenStreetMap, shown dark (fallback Esri) | on demand |
 | Outline map (works offline) | Natural Earth, built into the page | — |
 | Cameras | Stara Zagora Municipality YouTube stream, Windy webcams | live / 24 h replay |
 | Weather | Open-Meteo | 10 min |
