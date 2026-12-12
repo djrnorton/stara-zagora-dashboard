@@ -152,7 +152,7 @@ footer .tk span{display:inline-block;animation:tick 100s linear infinite;padding
 .kpi b{display:block;font:500 20px/1.25 "IBM Plex Sans",sans-serif;color:var(--hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi small{font-size:11.5px;color:var(--dim)}
 .leaflet-container{font:12px "IBM Plex Sans",sans-serif;background:#070a0e}
-.osm-dark{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.85) saturate(.35)}
+.osm-dark .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.85) saturate(.35)}
 .leaflet-control-attribution{background:rgba(9,12,16,.75)!important;color:#6b7785!important}
 .leaflet-control-attribution a{color:#8aa!important}
 .leaflet-bar a{background:#141b23!important;color:var(--ink)!important;border-color:var(--ln2)!important}
@@ -724,7 +724,10 @@ renderEvents();setInterval(renderEvents,60e3);
 weather();air();aircraft();quakes();
 setInterval(weather,10*60e3);setInterval(air,15*60e3);setInterval(aircraft,15e3);setInterval(quakes,10*60e3);
 setInterval(renderStatus,30e3);
-addEventListener('resize',()=>map.invalidateSize());
+const mapRO=new ResizeObserver(()=>map.invalidateSize({pan:false}));mapRO.observe($('map'));
+addEventListener('orientationchange',()=>setTimeout(()=>map.invalidateSize({pan:false}),300));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>map.invalidateSize({pan:false}));
+addEventListener('load',()=>map.invalidateSize({pan:false}));
 }
 </script>
 <!-- If the city YouTube stream shows "Error 153", serve the file instead of double-clicking it:
