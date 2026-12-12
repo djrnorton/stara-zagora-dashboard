@@ -10,7 +10,7 @@ A one-page dashboard for Stara Zagora, Bulgaria: city events, public cameras, we
 |---|---|---|
 | Street map | OpenStreetMap, shown dark (fallback Esri) | on demand |
 | Outline map (works offline) | Natural Earth, built into the page | — |
-| Cameras | Stara Zagora Municipality YouTube stream, Windy webcams | live / 24 h replay |
+| Cameras | Stara Zagora Municipality YouTube stream; Windy webcams in Stara Zagora, Kazanlak (2), Pavel Banya, Hut Mazalat and Dimitrovgrad | live video / photos every few minutes |
 | Weather | Open-Meteo | 10 min |
 | Air quality | Open-Meteo (Copernicus CAMS) | 15 min |
 | Planes | adsb.lol (fallback OpenSky) | 15 s |

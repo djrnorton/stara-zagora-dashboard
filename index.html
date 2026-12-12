@@ -79,6 +79,7 @@ footer .tk span{display:inline-block;animation:tick 100s linear infinite;padding
 <!-- ============ LEFT: CAMERAS ============ -->
 <style>
 .cams{display:grid;gap:10px}
+.camgrp{font-size:12px;font-weight:600;color:var(--dim);margin:4px 0 -4px}
 .cam{background:var(--p);border:1px solid var(--ln);border-radius:4px;overflow:hidden}
 .cam.sel{border-color:var(--acc)}
 .cam .vh{display:flex;align-items:center;gap:7px;padding:7px 8px;font-size:12.5px;border-bottom:1px solid var(--ln)}
@@ -100,7 +101,7 @@ footer .tk span{display:inline-block;animation:tick 100s linear infinite;padding
 <div class="col l">
   <div class="sec">
     <div class="sh"><h2>Cameras</h2><span class="r" id="camCount"></span></div>
-    <p class="lead">Public views of the city. Click ⤢ to enlarge, or “Watch” to open the original.</p>
+    <p class="lead">Public views of the city and region. Tap ⤢ to enlarge, or “Watch” to open the original.</p>
     <div class="cams" id="cams"></div>
     <p class="note">If the city stream shows an error, use its Watch link. YouTube sometimes refuses to play inside a file opened from your computer.<span class="tx"> Error 153 = no Referer from file://. Serving the file over http (python3 -m http.server) fixes it.</span></p>
   </div>
@@ -434,35 +435,41 @@ SITES.forEach(([n,t,la,lo,ap])=>{L.circleMarker([la,lo],{radius:5,color:'#3d9cff
   .bindTooltip(n,{direction:'top'}).on('click',()=>select(n,`${t}, ${where(la,lo)}.`,[['Coordinates',`${la.toFixed(5)}, ${lo.toFixed(5)}`,1],['Bearing',`${Math.round(brg(C[0],C[1],la,lo))}° from centre`,1],['Pin',ap?'approximate':'from address lookup',1]],[la,lo]));});
 
 /* ---------- cameras ---------- */
+const WIMG=id=>`https://imgproxy.windy.com/_/normal/plain/current/${id}/original.jpg?v=2`;
 const BASE_CAMS=[
-  {id:'yt',name:'City panorama',kind:'LIVE',src:'https://www.youtube.com/embed/live_stream?channel=UC2vFqVSayMxRneC9WuW2t4A&autoplay=1&mute=1&playsinline=1',link:'https://www.youtube.com/channel/UC2vFqVSayMxRneC9WuW2t4A/live',lat:42.4258,lon:25.6345,note:'City-run stream that rotates between views: centre, industrial zone, zoo.',tech:'YouTube live_stream embed, channel UC2vFqVSayMxRneC9WuW2t4A'},
-  {id:'w1',name:'Stara Zagora rooftops',kind:'REPLAY',src:'https://webcams.windy.com/webcams/public/embed/player/1657555733/day',link:'https://www.windy.com/webcams/1657555733',lat:42.4300,lon:25.6300,note:'Last 24 hours as a time-lapse.',tech:'Windy webcam 1657555733 “чардака”, day player; position approximate'},
-  {id:'w2',name:'Kazanlak, Sevtopolis Square',kind:'REPLAY',src:'https://webcams.windy.com/webcams/public/embed/player/1520856341/day',link:'https://www.windy.com/webcams/1520856341',lat:42.6197,lon:25.3930,note:'Nearby town, about 30 km north-west.',tech:'Windy webcam 1520856341, day player'},
-  {id:'rad',name:'Rain radar',kind:'WEATHER',src:`https://embed.windy.com/embed2.html?lat=${C[0]}&lon=${C[1]}&detailLat=${C[0]}&detailLon=${C[1]}&zoom=7&level=surface&overlay=radar&product=radar&menu=&message=true&marker=true&calendar=now&type=map&location=coordinates&metricWind=km%2Fh&metricTemp=%C2%B0C`,link:`https://www.windy.com/-Weather-radar-radar?radar,${C[0]},${C[1]},8`,lat:null,lon:null,note:'Where it is raining or snowing across the region right now.',tech:'Windy embed2, radar overlay'},
+  {id:'yt',grp:'Stara Zagora',name:'City panorama',kind:'LIVE',src:'https://www.youtube.com/embed/live_stream?channel=UC2vFqVSayMxRneC9WuW2t4A&autoplay=1&mute=1&playsinline=1',link:'https://www.youtube.com/channel/UC2vFqVSayMxRneC9WuW2t4A/live',lat:42.4258,lon:25.6345,note:'City-run video that rotates between views: centre, industrial zone, zoo.',tech:'YouTube live_stream embed, channel UC2vFqVSayMxRneC9WuW2t4A (Stara Zagora Municipality)'},
+  {id:'w1',grp:'Stara Zagora',name:'Rooftops over the city',kind:'PHOTO',src:WIMG(1657555733),link:'https://www.windy.com/webcams/1657555733',lat:42.4300,lon:25.6300,ap:1,note:'Still photo, refreshed every few minutes. Watch shows the last 24 hours.',tech:'Windy webcam 1657555733 “Стара Загора - чардака”, imgproxy current frame'},
+  {id:'w3',grp:'Around the region',name:'Kazanlak',kind:'PHOTO',src:WIMG(1669202917),link:'https://www.windy.com/webcams/1669202917',lat:42.6197,lon:25.3930,ap:1,note:'Rose Valley town, about 30 km north-west.',tech:'Windy webcam 1669202917'},
+  {id:'w2',grp:'Around the region',name:'Kazanlak, Sevtopolis Square',kind:'PHOTO',src:WIMG(1520856341),link:'https://www.windy.com/webcams/1520856341',lat:42.6190,lon:25.3960,ap:1,note:'Kazanlak’s main square.',tech:'Windy webcam 1520856341'},
+  {id:'w4',grp:'Around the region',name:'Pavel Banya, looking south',kind:'PHOTO',src:WIMG(1684264864),link:'https://www.windy.com/webcams/1684264864',lat:42.5980,lon:25.2050,ap:1,note:'Spa town at the western end of the Rose Valley, about 40 km away.',tech:'Windy webcam 1684264864'},
+  {id:'w5',grp:'Around the region',name:'Hut Mazalat, Balkan Mountains',kind:'PHOTO',src:WIMG(1520935932),link:'https://www.windy.com/webcams/1520935932',lat:42.7560,lon:25.0650,ap:1,note:'Mountain hut at about 1,500 m. Good for checking snow and cloud on the ridge.',tech:'Windy webcam 1520935932 “Valevtsi: Hut Mazalat”, ~1,523 m'},
+  {id:'w6',grp:'Around the region',name:'Dimitrovgrad, looking west',kind:'PHOTO',src:WIMG(1522392298),link:'https://www.windy.com/webcams/1522392298',lat:42.0560,lon:25.5940,ap:1,note:'Town about 40 km south, in Haskovo province.',tech:'Windy webcam 1522392298'},
+  {id:'rad',grp:'Weather',name:'Rain radar',kind:'WEATHER',src:`https://embed.windy.com/embed2.html?lat=${C[0]}&lon=${C[1]}&detailLat=${C[0]}&detailLon=${C[1]}&zoom=7&level=surface&overlay=radar&product=radar&menu=&message=true&marker=true&calendar=now&type=map&location=coordinates&metricWind=km%2Fh&metricTemp=%C2%B0C`,link:`https://www.windy.com/-Weather-radar-radar?radar,${C[0]},${C[1]},8`,lat:null,lon:null,note:'Where it is raining or snowing across the region right now.',tech:'Windy embed2, radar overlay'},
 ];
 let userCams=[];try{userCams=JSON.parse(localStorage.getItem('sz-cams')||'[]');}catch(e){}
 const isImg=u=>/\.(jpe?g|png|gif|webp)(\?|$)|snapshot|\.cgi/i.test(u);
-const tagCls={LIVE:'',REPLAY:'tl',WEATHER:'wx',YOURS:'u'};
+const tagCls={LIVE:'',PHOTO:'tl',WEATHER:'wx',YOURS:'u'};
 function camMedia(c){
   if(restricted)return `<div class="nosig"><span>Video can't play here</span><a href="${esc(c.link||c.src)}" target="_blank" rel="noopener">Watch ↗</a></div>`;
   return isImg(c.src)?`<img data-snap="${esc(c.src)}" src="${esc(c.src)}" alt="${esc(c.name)}">`
   :`<iframe src="${esc(c.src)}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${esc(c.name)}"></iframe>`;}
 function renderCams(){
   const all=[...BASE_CAMS,...userCams];$('camCount').textContent=all.length+' views';
-  $('cams').innerHTML=all.map(c=>`<div class="cam" id="cam-${esc(c.id)}">
+  let g='';
+  $('cams').innerHTML=all.map(c=>{const grp=c.grp||'Your cameras',h=grp!==g?`<div class="camgrp">${esc(grp)}</div>`:'';g=grp;return h+`<div class="cam" id="cam-${esc(c.id)}">
     <div class="vh"><span class="tag ${tagCls[c.kind]||''}">${esc(c.kind)}</span><b>${esc(c.name)}</b>
       <span class="r"><button data-exp="${esc(c.id)}" aria-label="Enlarge ${esc(c.name)}">⤢</button>${c.user?`<button data-del="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">×</button>`:''}</span></div>
     <div class="frame">${camMedia(c)}</div>
-    <div class="vf"><span>${esc(c.note||'')}<span class="tx"><br>${esc(c.tech||c.src)}</span></span><a href="${esc(c.link||c.src)}" target="_blank" rel="noopener">Watch ↗</a></div></div>`).join('');
+    <div class="vf"><span>${esc(c.note||'')}<span class="tx"><br>${esc(c.tech||c.src)}</span></span><a href="${esc(c.link||c.src)}" target="_blank" rel="noopener">Watch ↗</a></div></div>`;}).join('');
   G.cams.clearLayers();
   all.filter(c=>c.lat!=null&&!isNaN(c.lat)).forEach(c=>{
     const ico=L.divIcon({className:'',iconSize:[18,18],iconAnchor:[9,9],html:`<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="#2a0f12" stroke="#ef5a5a" stroke-width="1.5"/><rect x="4.5" y="6.5" width="6.5" height="5" rx="1" fill="#ef5a5a"/><path d="M11 8l3-1.6v5.2L11 10z" fill="#ef5a5a"/></svg>`});
     L.marker([c.lat,c.lon],{icon:ico}).addTo(G.cams).bindTooltip(c.name,{direction:'top'}).on('click',()=>{
       document.querySelectorAll('.cam').forEach(e=>e.classList.remove('sel'));const el=$('cam-'+c.id);if(el){el.classList.add('sel');el.scrollIntoView({behavior:'smooth',block:'nearest'});}
-      select(c.name,c.note,[['Source',c.tech||c.src,1],['Pin',c.user?'set by you':'approximate',1]],[c.lat,c.lon]);});});
+      select(c.name,c.note,[['Where',where(c.lat,c.lon)],['Source',c.tech||c.src,1],['Pin',c.user?'set by you':c.ap?'approximate':'city centre',1]],[c.lat,c.lon],Math.max(map.getZoom(),11));});});
 }
 renderCams();
-function openModal(c){$('modalT').textContent=c.name;$('modalA').href=c.link||c.src;$('modalB').innerHTML=camMedia(c);$('modal').classList.add('on');}
+function openModal(c){$('modalT').textContent=c.name;$('modalA').href=c.link||c.src;$('modalB').innerHTML=camMedia(c.kind==='PHOTO'?{...c,src:c.src.replace('/normal/','/full/')}:c);$('modal').classList.add('on');}
 $('modalX').onclick=()=>{$('modal').classList.remove('on');$('modalB').innerHTML='';};
 $('cams').addEventListener('click',e=>{const all=[...BASE_CAMS,...userCams];
   const x=e.target.closest('[data-exp]');if(x){openModal(all.find(c=>c.id===x.dataset.exp));return;}
@@ -471,7 +478,9 @@ $('addForm').addEventListener('submit',e=>{e.preventDefault();const u=$('fUrl').
   const la=parseFloat($('fLat').value),lo=parseFloat($('fLon').value);
   const c={id:'u'+Date.now().toString(36),name:$('fName').value.trim(),kind:'YOURS',src:u,link:u,lat:isNaN(la)?null:la,lon:isNaN(lo)?null:lo,note:'Added by you.',user:true};
   userCams.push(c);try{localStorage.setItem('sz-cams',JSON.stringify(userCams));}catch(err){}renderCams();e.target.reset();log('Camera added: '+c.name,'o');});
-setInterval(()=>document.querySelectorAll('img[data-snap]').forEach(i=>{const u=i.dataset.snap;i.src=u+(u.includes('?')?'&':'?')+'_t='+Date.now();}),30000);
+setInterval(()=>document.querySelectorAll('img[data-snap]').forEach(i=>{const u=i.dataset.snap;i.src=u+(u.includes('?')?'&':'?')+'_t='+Date.now();}),60000);
+document.addEventListener('error',e=>{const i=e.target;if(!(i instanceof HTMLImageElement)||!i.dataset.snap)return;const f=i.closest('.frame,.mb');if(f&&!f.querySelector('.nosig'))f.insertAdjacentHTML('beforeend',`<div class="nosig"><span>This camera isn't sending pictures right now</span></div>`);},true);
+document.addEventListener('load',e=>{const i=e.target;if(!(i instanceof HTMLImageElement)||!i.dataset.snap)return;const f=i.closest('.frame,.mb');const n=f&&f.querySelector('.nosig');if(n)n.remove();},true);
 
 /* ---------- weather ---------- */
 const WMO={0:'Clear sky',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Rain showers',82:'Violent showers',85:'Snow showers',86:'Snow showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Thunderstorm with hail'};
